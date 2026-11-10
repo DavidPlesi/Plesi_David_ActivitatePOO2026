@@ -15,7 +15,7 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="Centrala.cpp">
+    <ClCompile Include="Telefon.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
