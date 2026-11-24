@@ -79,6 +79,17 @@ public:
 		return *this;
 	}
 	~Burger();
+	friend ostream& operator<<(ostream& o, const Burger& b) {
+		o << b.denumire
+			<< b.dePost
+			<< b.nrCalorii;
+			return o;
+	}
+	friend istream& operator>>(istream& i, Burger& b) {
+		cout << "Pret Burger: ";
+		i >> b.pret;
+		return i;
+	}
 };
 
 class BurgerVegan : public Burger {
@@ -112,6 +123,17 @@ public:
 		}//asa ca nu are de unde sa copieze pt atributul vegan , asa ca o initializez eu cu o valoare 
 		return *this;
 	}
+	friend ostream& operator<<(ostream& o, const BurgerVegan& bv) {
+		o << (const Burger&)bv
+			<< "E Vegan:" << (bv.vegan ? "Da" : "Nu")<<endl;
+		return o;
+	}
+	friend istream& operator>>(istream& i, BurgerVegan& bv) {
+		i >> (Burger&)bv;
+		cout << "E vegan? (1=Da/0=Nu): ";
+		i >> bv.vegan;
+	}
+	~BurgerVegan() {}
 };
 void main() {
 
