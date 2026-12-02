@@ -1,5 +1,5 @@
 #define _CRT_SECURE_NO_WARNINGS
-
+#include <fstream>
 #include <iostream>
 using namespace std;
 
@@ -10,8 +10,10 @@ class Burger {
 	bool dePost;
 	int nrIngrediente;
 	string* ingrediente;
+	const int id;
+	static int contor;
 public:
-	Burger() {
+	Burger():id(contor++) {
 		this->denumire = new char[strlen("Cheeseburger") + 1];
 		strcpy(this->denumire, "Cheeseburger");
 		this->dePost = true;
@@ -23,7 +25,7 @@ public:
 		this->ingrediente[1] = "vita";
 		this->ingrediente[2] = "cheddar";
 	}
-	Burger(const char* denumire,int pret) {
+	Burger(const char* denumire,int pret) :id(contor++) {
 		this->denumire = new char[strlen(denumire) + 1];
 		strcpy(this->denumire, denumire);
 		this->dePost = true;
@@ -35,7 +37,7 @@ public:
 		this->ingrediente[1] = "vita";
 		this->ingrediente[2] = "cheddar";
 	}
-	Burger(const Burger& b) {
+	Burger(const Burger& b) :id(contor++) {
 		this->denumire = new char[strlen(b.denumire) + 1];
 		strcpy(this->denumire, b.denumire);
 		this->dePost = b.dePost;
@@ -47,7 +49,7 @@ public:
 			this->ingrediente[i] = b.ingrediente[i];
 		}
 	}
-	Burger(const char* denumire, bool dePost,int nrCalorii,int nrIngrediente,int pret,const string* ingrediente) {
+	Burger(const char* denumire, bool dePost,int nrCalorii,int nrIngrediente,int pret,const string* ingrediente) :id(contor++) {
 		this->denumire = new char[strlen(denumire) + 1];
 		strcpy(this->denumire, denumire);
 		this->dePost = dePost;
@@ -90,7 +92,30 @@ public:
 		i >> b.pret;
 		return i;
 	}
+	friend ifstream& operator>>(ifstream ifs, Burger& b) {
+		int a;
+		ifs >> a;
+		char v[20];//se citeste texul din fisier
+		ifs >> v;//intr un buffer temporar
+		if (b.denumire != NULL)
+			delete[]b.denumire;
+		b.denumire = new char[strlen(v) + 1];
+		strcpy(b.denumire, v);
+		ifs >> b.nrCalorii;
+		ifs >> b.dePost;
+		ifs >> b.nrIngrediente;
+		ifs >> b.pret;
+		if (b.ingrediente != NULL)
+			delete[]b.ingrediente;
+		b.ingrediente = new string[b.nrIngrediente];
+		for (int i = 0;i < b.nrIngrediente;i++) {
+			char a[20];//buffer temporar , un vector static de caractere care retine 19 litere plus /0 de la final
+			ifs >> a;//citeste uramtorul ingredient si il stocheaza temporar in a
+			b.ingrediente[i] = a;//copiaza continutul din a in fiecare elem din string
+		}
+	}
 };
+int Burger::contor = 1;
 
 class BurgerVegan : public Burger {
 	bool vegan;
@@ -132,6 +157,7 @@ public:
 		i >> (Burger&)bv;
 		cout << "E vegan? (1=Da/0=Nu): ";
 		i >> bv.vegan;
+		return i;
 	}
 	~BurgerVegan() {}
 };
