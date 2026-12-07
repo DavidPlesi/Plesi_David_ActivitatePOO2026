@@ -260,15 +260,19 @@ public:
 	}
 	~BurgerVegan() {}
 };
+void scrieBurgerInFisierBinar(const char* fileName, Burger b) {
+	fstream file(fileName, ios::binary | ios::out);
+	b.scriereInFisierBinar(file);
+	file.close();
+}
 void main() {
 	Burger b;
 	Burger b1("CheeseBurger", 45);
-	ofstream f("fisier1.txt",ios::ate);
-	f << b1;
-	f.close();
-	ifstream g("fisier1.txt", ios::in);
-	g >> b;
-	g.close();
-	cout << endl << endl;
+	fstream file("fisier.txt", ios::binary | ios::out);
+	b1.scriereInFisierBinar(file);
+	scrieBurgerInFisierBinar("fisier.txt",b1);
+	file.close();
+	fstream file1("fisier.txt", ios::binary | ios::in);
+	b.citireInFisierBinar(file);
 	cout << b;
 }
