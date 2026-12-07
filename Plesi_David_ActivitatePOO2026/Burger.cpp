@@ -174,6 +174,45 @@ public:
 
 		}
 	}
+	void citireInFisierBinar(fstream& file) {
+		int a = 0;
+		file.read((char*)&a, sizeof(a));
+		if(this->denumire!= NULL) 
+		{
+			delete[]this->denumire;
+		}
+		this->denumire = new char[a + 1];//aloca a + 1 caractere , + 1 pt '\0'
+		for (int i = 0;i < a;i++)
+		{
+			file.read((char*)&this->denumire[i], sizeof(char));
+			//citeste octect cu octet cele a caractere in this->denumire[i]
+		}
+		this->denumire[a] = '\0';
+		//adauga manual terminatorul
+
+		//citesc atributele de dimensiune fixa
+		file.read((char*)&this->pret, sizeof(this->pret));
+		file.read((char*)&this->nrCalorii, sizeof(this->nrCalorii));
+		file.read((char*)&this->dePost, sizeof(this->dePost));
+		file.read((char*)&this->nrIngrediente, sizeof(this->nrIngrediente));
+		//curata vectorul de ingrediente
+		if (this->ingrediente != NULL) {
+			delete[]this->ingrediente;
+		}
+
+		this->ingrediente = new string[this->nrIngrediente];//aloc dinamic stringul ingrediente 
+		for (int i = 0;i < this->nrIngrediente;i++) {
+			int b = 0;//reseteaza b la 0 dupa fiecare ingredient
+			file.read((char*)&b, sizeof(b));//citeste lungimea b a ingredientului curent
+			char* aux = new char[b + 1];
+			for (int j = 0;j < b;j++) {
+				file.read((char*)&aux[j], sizeof(aux[j]));
+			}
+			aux[b] = '\0';
+			this->ingrediente[i] = aux;
+		}
+
+	}
 };
 int Burger::contor = 1;
 
