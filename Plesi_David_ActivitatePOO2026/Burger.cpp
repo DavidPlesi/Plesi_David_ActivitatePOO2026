@@ -80,11 +80,18 @@ public:
 		}
 		return *this;
 	}
-	~Burger();
+
+	~Burger() {
+		if (this->denumire != NULL)
+			delete[]this->denumire;
+		if (this->ingrediente != NULL)
+			delete[]this->ingrediente;
+	}
+
 	friend ostream& operator<<(ostream& o, const Burger& b) {
-		o << b.denumire
-			<< b.dePost
-			<< b.nrCalorii;
+		o << "Denumire: " << b.denumire
+			<< "De Post: " << b.dePost
+			<< "Nr Calorii: " << b.nrCalorii;
 			return o;
 	}
 	friend istream& operator>>(istream& i, Burger& b) {
@@ -92,7 +99,7 @@ public:
 		i >> b.pret;
 		return i;
 	}
-	friend ifstream& operator>>(ifstream ifs, Burger& b) {
+	friend ifstream& operator>>(ifstream& ifs, Burger& b) {
 		int a;
 		ifs >> a;
 		char v[20];//se citeste texul din fisier
@@ -113,6 +120,18 @@ public:
 			ifs >> a;//citeste uramtorul ingredient si il stocheaza temporar in a
 			b.ingrediente[i] = a;//copiaza continutul din a in fiecare elem din string
 		}
+		return ifs;
+	}
+	friend ofstream& operator<<(ofstream& ofs, const Burger& b) {
+		ofs << "Denumire: " << b.denumire << endl;
+		ofs << "Nr Calorii: " << b.nrCalorii << endl;
+		ofs << "De Post: " << b.dePost ? "Da" : "Nu" ;
+		ofs << endl;
+			ofs << "Pret: " << b.pret << endl;
+			for (int i = 0;i < b.nrIngrediente;i++)
+				ofs << b.ingrediente[i] << " ";
+			ofs << endl;
+			return ofs;
 	}
 };
 int Burger::contor = 1;
@@ -162,5 +181,14 @@ public:
 	~BurgerVegan() {}
 };
 void main() {
-
+	Burger b;
+	Burger b1("CheeseBurger", 45);
+	ofstream f("fisier1.txt",ios::ate);
+	f << b1;
+	f.close();
+	ifstream g("fisier1.txt", ios::in);
+	g >> b;
+	g.close();
+	cout << endl << endl;
+	cout << b;
 }
