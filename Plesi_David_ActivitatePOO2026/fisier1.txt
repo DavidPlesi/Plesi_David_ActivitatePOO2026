@@ -1,1 +1,5 @@
-CheeseBurger1300
+Denumire: CheeseBurger
+Nr Calorii: 300
+De Post: 1
+Pret: 45
+Ingrediente: chifle vita cheddar 

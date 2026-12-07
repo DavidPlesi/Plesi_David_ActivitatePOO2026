@@ -1,6 +1,8 @@
 #define _CRT_SECURE_NO_WARNINGS
 #include <fstream>
 #include <iostream>
+#include <string>
+
 using namespace std;
 
 class Burger {
@@ -89,14 +91,25 @@ public:
 	}
 
 	friend ostream& operator<<(ostream& o, const Burger& b) {
-		o << "Denumire: " << b.denumire
-			<< "De Post: " << b.dePost
-			<< "Nr Calorii: " << b.nrCalorii;
+		o << "Denumire: " << b.denumire << endl;
+		o << "De Post: " << b.dePost ? "Da" : "Nu";
+		o << endl;
+		o << "Nr Calorii: " << b.nrCalorii << endl;
 			return o;
 	}
 	friend istream& operator>>(istream& i, Burger& b) {
-		cout << "Pret Burger: ";
+		cout << "Pret: ";
 		i >> b.pret;
+		cout << "Denumire: ";
+		char* buffer = new char[100];
+		i.ignore();
+		i.getline(buffer, 100);
+		//i >> buffer;
+		if (b.denumire != NULL)
+			delete[]b.denumire;
+		b.denumire = new char[strlen(buffer)+1];
+		strcpy(b.denumire, buffer);
+		delete[]buffer;
 		return i;
 	}
 	friend ifstream& operator>>(ifstream& ifs, Burger& b) {
@@ -128,10 +141,38 @@ public:
 		ofs << "De Post: " << b.dePost ? "Da" : "Nu" ;
 		ofs << endl;
 			ofs << "Pret: " << b.pret << endl;
+			ofs << "Ingrediente: ";
 			for (int i = 0;i < b.nrIngrediente;i++)
 				ofs << b.ingrediente[i] << " ";
 			ofs << endl;
 			return ofs;
+	}
+	void scriereInFisierBinar(fstream& f) {
+		int a = strlen(this->denumire);
+		f.write((char*)&a, sizeof(a));//de ce (char*)&a spune 
+		//'trateaza aceasta adresa ca pe un sir de octeti (char*) , nu ca pe un pointer la int'
+		for (int i = 0;i < a;i++) {//parcurge denumire de la indexul 0 pana la a-1 , fara '\0'
+			f.write((char*)&(this->denumire[i]), sizeof(char));
+			//Ia caracterul din denumire de pe pozitia i (this->denumire[i])
+			//ii ia adresa (&) il converteste la pointer la octet (char*) 
+			// si scrie exact 1 octet (sizeof(char)),in fisier
+		}
+		f.write((char*)&(this->pret), sizeof(this->pret));
+		f.write((char*)&(this->nrCalorii), sizeof(this->nrCalorii));
+		f.write((char*)&(this->dePost), sizeof(this->dePost));
+		f.write((char*)&(this->nrIngrediente), sizeof(this->nrIngrediente));
+		for (int i = 0;i < this->nrIngrediente;i++) {
+			const char* aux = this->ingrediente[i].c_str();//transforma obiectul string
+			//ingrediente de pe pozitia i intr un sir de caracter clasic char * ca sa ii poti afla
+			//lungimea si caracterele
+			int b = strlen(aux);//calc cate caractere are ingredientul curent
+			f.write((char*)&b, sizeof(b));//scrie in fisier lungimea b a ingredientului , ca la citire 
+			//sa se stie cate caractere urmeaza 
+			for (int j = 0;j < b;j++)
+				f.write((char*)&aux[j], sizeof(char));//scrie in fisier unul cate unul (sizeof(char))
+			//cele b caractere ale ingredientului curent
+
+		}
 	}
 };
 int Burger::contor = 1;
