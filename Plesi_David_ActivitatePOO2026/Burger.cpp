@@ -15,6 +15,8 @@ class Burger {
 	const int id;
 	static int contor;
 public:
+#pragma region Constructori
+
 	Burger():id(contor++) {
 		this->denumire = new char[strlen("Cheeseburger") + 1];
 		strcpy(this->denumire, "Cheeseburger");
@@ -89,7 +91,42 @@ public:
 		if (this->ingrediente != NULL)
 			delete[]this->ingrediente;
 	}
-
+#pragma endregion
+	char* getDenumire() {
+		return this->denumire;
+	}
+	int getNrCalorii() {
+		return this->nrCalorii;
+	}
+	int getPret(){
+		return this->pret;
+	}
+	bool getDePost() {
+		return this->dePost;
+	}
+	int getNrIngrediente() {
+		return this->nrIngrediente;
+	}
+	string* getIngrediente() {
+		return this->ingrediente;
+	}
+	//seterii
+	void setDenumire(char* nouaDenumire) {
+		delete[]denumire;
+		denumire = nullptr;
+		if (nouaDenumire != nullptr) {
+			denumire = new char[strlen(nouaDenumire) + 1];
+				strcpy(denumire, nouaDenumire);
+		}
+	}
+	void setNrCalorii(int nouNrCalorii) {
+		if (nrCalorii >= 0)
+			nrCalorii = nouNrCalorii;
+	}
+	void setDePost(bool post) {
+		dePost = post;
+	}
+#pragma region operatori
 	friend ostream& operator<<(ostream& o, const Burger& b) {
 		o << "Denumire: " << b.denumire << endl;
 		o << "De Post: " << b.dePost ? "Da" : "Nu";
@@ -213,6 +250,7 @@ public:
 		}
 
 	}
+#pragma endregion
 };
 int Burger::contor = 1;
 
@@ -226,9 +264,9 @@ public:
 		: Burger(denumire,dePost,nrCalorii,nrIngrediente,pret,ingrediente) {
 		this->vegan = vegan;
 	}
-	BurgerVegan(const BurgerVegan& b)
-		:Burger(b) {
-		this->vegan = b.vegan;
+	BurgerVegan(const BurgerVegan& bv)
+		:Burger(bv) {
+		this->vegan = bv.vegan;
 	}
 	//operator= de la vegan la vegan
 	BurgerVegan& operator=(const BurgerVegan& bv) {
@@ -265,6 +303,8 @@ void scrieBurgerInFisierBinar(const char* fileName, Burger b) {
 	b.scriereInFisierBinar(file);
 	file.close();
 }
+
+
 void main() {
 	Burger b;
 	Burger b1("CheeseBurger", 45);
