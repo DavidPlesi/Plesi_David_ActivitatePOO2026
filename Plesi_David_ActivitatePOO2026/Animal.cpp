@@ -1,5 +1,8 @@
 #define _CRT_SECURE_NO_WARNINGS
 #include <iostream>
+#include <fstream>
+
+using namespace std;
 
 class Animal {
 	float greutate;
@@ -47,7 +50,57 @@ public:
 		}
 		return *this;
 	}
-
+	friend istream& operator>>(istream& is, Animal& a) {
+		char buffer[100];//citesc temporar textul de la tastatura
+		cout << "Specie: ";
+		is >> buffer;//pune textul intr un tablou de fix 100 de caractere
+		a.setSpecie(buffer);//aloca exact cat e nevoie , dinamic
+		cout << "Varsta , greutate , domesticit (1/0): ";
+			is >> a.varsta >> a.greutate >> a.domesticit;
+		return is;
+	}
+	friend ostream& operator<<(ostream& os, const Animal& a) {
+		os << "Specie / varsta / greutate / domesticit"
+			<< a.specie << a.varsta << a.greutate << a.domesticit;
+		return os;
+	}
+	friend ifstream& operator>>(ifstream& ifs, Animal& a) {
+		char buffer[100];
+		ifs >> buffer >> a.varsta >> a.greutate >> a.domesticit;
+		a.setSpecie(buffer);
+		return ifs;
+	}
+	friend ofstream& operator<<(ofstream& ofs, const Animal& a) {
+		ofs << (a.specie ? a.specie : "Specie Necunoscuta") << endl;
+		ofs << a.varsta << endl;
+		ofs << a.greutate << endl;
+		ofs << (a.domesticit ? "E domesticit" : "Nu e domesticit") << endl;
+		return ofs;
+	}
+	void scrieInFisierBinar(fstream& file)const {
+		int len = (this->specie != nullptr) ? strlen(this->specie) : 0;
+		file.write((char*)&len, sizeof(len));
+		if (len > 0) {
+			file.write(this->specie, len);
+		}
+		file.write((char*)&this->varsta, sizeof(this->varsta));
+		file.write((char*)&this->greutate, sizeof(this->greutate));
+		file.write((char*)& this->domesticit, sizeof(this->domesticit));
+	}
+	void citireDinFisierBinar(fstream& file) {
+		int len = 0;
+		file.read((char*)&len, sizeof(len));
+		if (this->specie != NULL)
+			delete[]this->specie;
+		if (len > 0) {
+			this->specie = new char[len + 1];//spatiu pt len caractere + '\0'
+			file.read(this->specie, len);//scrie pe indicii 0.. len-1
+			this->specie[len] = '\0';//inchide sirul la indexul len
+		}
+		file.read((char*)&this->varsta, sizeof(this->varsta));
+		file.read((char*)&this->greutate, sizeof(this->greutate));
+		file.read((char*)&this->domesticit, sizeof(this->domesticit));
+	}
 	//getteri si setteri
 	char* getSpecie() {
 		return this->specie;
@@ -69,6 +122,7 @@ public:
 class Ingrijitor {
 	bool eFemeie;
 public:
+	friend class Pisica;
 	Ingrijitor() {
 		this->eFemeie = true;
 	}
@@ -81,6 +135,22 @@ public:
 	Ingrijitor operator=(const Ingrijitor& i) {
 		this->eFemeie = i.eFemeie;
 		return *this;
+	}
+	friend istream& operator>>(istream& is, Ingrijitor& ing) {
+		cout << "Ingrijitorul e femeie (1/0): ";
+		is >> ing.eFemeie;
+		return is;
+	}
+	friend ostream& operator<<(ostream& os, const Ingrijitor& ing) {
+		os << ing.eFemeie ? "Da" : "Nu";
+		return os;
+	}
+	friend ifstream& operator>>(ifstream& ifs, Ingrijitor& ing) {
+		ifs >> ing.eFemeie;
+		return ifs;
+	}
+	friend ofstream& operator<<(ofstream& ofs, const Ingrijitor& ing) {
+		ofs << ing.eFemeie ? "Da" : "Nu";
 	}
 };
 
@@ -107,13 +177,54 @@ public:
 		}
 		return *this;
 	}
+	friend istream& operator>>(istream& is, Pisica& p) {
+		is >> (Animal&)p;//trateaza obiectul p ca pe un animal si citeste partea mostenita
+		cout << "Nr vieti , Ingrijitorul e femeie(1/0): ";
+		is >> p.nrVieti >> p.ingrijitor;
+		return is;
+	}
+	friend ostream& operator<<(ostream& os, const Pisica& p) {
+		os << (const Animal&)p;
+		os << "Nr vieti , Ingrijitor femeie(1/0): " << p.ingrijitor;
+		return os;
+	}
+	friend ifstream& operator>>(ifstream& ifs, Pisica& p) {
+		ifs >> (Animal&)p;
+		ifs >> p.nrVieti >> p.ingrijitor;
+		return ifs;
+	}
+	friend ofstream& operator<<(ofstream& ofs, const Pisica& p) {
+		ofs << (Animal&)p;//tratez obiectul p ca pe un animal si imi afiseaza atributele din animal
+		ofs << p.nrVieti << endl;
+		ofs << p.ingrijitor << endl;
+		return ofs;
+	}
+	void scriereInFisierBinar(fstream& file) {
+		Animal::scrieInFisierBinar(file);
+		file.write((char*)this->nrVieti, sizeof(this->nrVieti));
+		file.write((char*)&ingrijitor.eFemeie, sizeof(ingrijitor.eFemeie));
+	}
+	void citireDinFisierBinar(fstream& file) {
+		Animal::citireDinFisierBinar(file);
+		file.read((char*)&this->nrVieti, sizeof(this->nrVieti));
+		file.read((char*)&this->ingrijitor, sizeof(this->ingrijitor));
+	}
 };
 
 void main() {
 	Animal a;
-	//constructir fara parametrii
+	//constructor fara parametrii
 	Pisica p;
-	Pisica p1(9, "Felina", 2, 3, true);
+	//constructor cu parametrii
+	Pisica p1(9, "Felina", 2, 4.5f, true);
+	//constructor de copiere
+	Pisica p2(p1);
+	//operator=
+	p = p1;
 	Ingrijitor i;
-
+	fstream fOut("pisica.bin", ios::binary | ios::out) {
+		if (fOut.is_open()) {
+			p
+		}
+	}
 }
