@@ -21,7 +21,7 @@ public:
 		this->greutate = 20;
 		this->domesticit = domesticit;
 	}
-	Animal(char* specie,int varsta,float greutate, bool domesticit) {
+	Animal(const char* specie,int varsta,float greutate, bool domesticit) {
 		this->specie = new char[strlen(specie) + 1];
 		strcpy(this->specie, specie);
 		this->varsta = varsta;
@@ -92,7 +92,7 @@ public:
 		setSpecie("Pisica");
 		this->nrVieti = 9;
 	}
-	Pisica(int nrVieti, char* specie, int varsta, float greutate, bool domesticit)
+	Pisica(int nrVieti,const char* specie, int varsta, float greutate, bool domesticit)
 		:Animal(specie, varsta, greutate, domesticit) ,ingrijitor(){
 		this->nrVieti = nrVieti;
 	}
@@ -107,6 +107,13 @@ public:
 		}
 		return *this;
 	}
-
-
 };
+
+void main() {
+	Animal a;
+	//constructir fara parametrii
+	Pisica p;
+	Pisica p1(9, "Felina", 2, 3, true);
+	Ingrijitor i;
+
+}
