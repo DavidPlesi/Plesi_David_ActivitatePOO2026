@@ -15,7 +15,10 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="Animal.cpp">
+    <ClCompile Include="BaterieExterna.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Carte1.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
