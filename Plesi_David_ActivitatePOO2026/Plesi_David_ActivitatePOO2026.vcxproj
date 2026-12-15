@@ -20,7 +20,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="BaterieExterna.cpp" />
-    <ClCompile Include="Carte1.cpp" />
+    <ClCompile Include="Film.cpp" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>18.0</VCProjectVersion>
