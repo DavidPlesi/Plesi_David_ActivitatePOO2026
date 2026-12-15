@@ -21,6 +21,7 @@
   <ItemGroup>
     <ClCompile Include="BaterieExterna.cpp" />
     <ClCompile Include="Film.cpp" />
+    <ClCompile Include="Pachet.cpp" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>18.0</VCProjectVersion>
