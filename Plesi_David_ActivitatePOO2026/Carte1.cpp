@@ -93,6 +93,29 @@ public:
 		strcpy(c.titlu, buffer);
 		return ifs;
 	}
+
+	void scriereInFisBin(fstream& f) {
+		f.write((char*)&(this->nrPagini), sizeof(this->nrPagini));
+		f.write((char*)&(this->pret), sizeof(this->pret));
+		int len = strlen(this->titlu);
+		f.write((char*)&len, sizeof(len));
+		for (int i = 0;i < len;i++)
+			f.write((char*)&(this->titlu[i]), sizeof(char));
+	}
+
+	void citireDinFisBin(fstream& f) {
+		f.read((char*)&(this->nrPagini), sizeof(this->nrPagini));
+		f.read((char*)&(this->pret), sizeof(this->pret));
+		int len = 0;
+		f.read((char*)&len, sizeof(len));
+		if (this->titlu != NULL)
+			delete[]this->titlu;
+		this->titlu = new char[len + 1];
+		for (int i = 0;i < len;i++)
+			f.read((char*)&(this->titlu[i]), sizeof(char));
+		this->titlu[len] = '\0';
+	}
+
 };
 
 class CarteElectronica :public  Carte
@@ -124,7 +147,7 @@ int Carte::nrCarti = 0;
 
 void main() {
 	Carte c1(200, 100, "TinTin");
-	Carte c2(150,100,"TinTin");
+	Carte c2(150, 100, "TinTin");
 	//c2 = c1;
 	cout << c1 + c2 << endl;
 	cout << (c2 == c1) << endl;
@@ -133,7 +156,7 @@ void main() {
 	ofstream fout("carte.txt");
 	if (fout.is_open()) {
 		Carte c3(256, 45, "DonQuijote");
-		fout << c3;
+		fout << c3 << endl;
 		fout.close();
 	}
 	ifstream fin("carte.txt");
@@ -141,8 +164,19 @@ void main() {
 		Carte c4;
 		fin >> c4;
 		fin.close();
-		cout << "Citit din fisier: " << c4;
+		cout << "Citit din fisier: " << c4 << endl;
+	}
+	fstream fbout("carte.bin",ios::out|ios::binary);
+	if (fbout.is_open()) {
+		c1.scriereInFisBin(fbout);
+		fbout.close();
 	}
 
-
+	fstream fbin("carte.bin", ios::in | ios::binary);
+	if (fbin.is_open()) {
+		Carte cCitita;
+		cCitita.citireDinFisBin(fbin);
+		fbin.close();
+		cout << cCitita;
+	}
 }
